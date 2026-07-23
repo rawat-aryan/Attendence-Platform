@@ -6,4 +6,6 @@ __pycache__/
 .env
 .DS_Store
 .PROJECT_PLAN.md
+node_modules/
+dist/
 

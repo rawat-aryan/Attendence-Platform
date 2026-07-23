@@ -37,3 +37,22 @@ jobs:
       # from the models, so without this a missing migration passes CI
       - run: alembic check
       - run: pytest
+
+  web:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          # 24+ strips TypeScript types natively, so `node --test` runs the
+          # .ts tests with no test framework installed
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - run: npm test
+      # `build` runs tsc --noEmit first, so a type error fails the job
+      - run: npm run build

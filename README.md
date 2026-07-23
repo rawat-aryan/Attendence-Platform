@@ -2,16 +2,73 @@
 
 Multi-tenant attendance platform. See [PROJECT_PLAN.md](PROJECT_PLAN.md).
 
-## Local dev
+- `backend/` — FastAPI + Postgres API (Phase 1)
+- `web/` — React admin dashboard (Phase 2)
+
+## Run it
+
+Two processes: the API in Docker, the web admin via Vite.
 
 ```bash
 docker compose up --build       # API on :8000, Postgres on :5432
 curl localhost:8000/health      # {"status":"ok","db":"up"}
 ```
 
+```bash
+cd web
+npm install
+npm run dev                     # admin on :5173
+```
+
+Vite proxies `/api` to `localhost:8000`, so the browser stays same-origin and
+the API needs no CORS middleware. Point it elsewhere with `API_URL=… npm run dev`.
+
 Interactive API docs: <http://localhost:8000/docs>
 
-Migrations, lint and tests run inside the api container:
+## First run
+
+You need two accounts, and neither can be created over the API — a route that
+made the first SUPER_ADMIN could be called by anyone on a fresh deploy, and
+`POST /users` requires an existing TENANT_ADMIN, so a new tenant has nobody who
+can create its first one. Both are made from the host instead.
+
+**1. The platform operator.**
+
+```bash
+docker compose exec api python -m app.bootstrap admin@example.com hunter2xx
+```
+
+**2. A tenant.** Only the SUPER_ADMIN can do this, and it is the only thing it
+does — it cannot read any tenant's attendance data.
+
+```bash
+TOKEN=$(curl -s localhost:8000/api/v1/auth/login \
+  -H 'content-type: application/json' \
+  -d '{"email":"admin@example.com","password":"hunter2xx"}' \
+  | python3 -c 'import sys,json;print(json.load(sys.stdin)["access_token"])')
+
+curl -s localhost:8000/api/v1/tenants -H "authorization: Bearer $TOKEN" \
+  -H 'content-type: application/json' \
+  -d '{"name":"Bright Tuition","slug":"bright-tuition","timezone":"Asia/Kolkata"}'
+```
+
+**3. That tenant's first admin.** This is the login for the web dashboard.
+
+```bash
+docker compose exec api python -m app.bootstrap principal@bright.co hunter2xx \
+  --tenant bright-tuition
+```
+
+Now sign in at <http://localhost:5173> as `principal@bright.co`. Signing in as
+the SUPER_ADMIN instead gives only a read-only tenant list — it has no
+`tenant_id`, so every tenant-scoped page would 403.
+
+Re-running `bootstrap` with an existing email changes nothing; it will not
+reset that user's password.
+
+## Tests and lint
+
+Backend, inside the api container:
 
 ```bash
 docker compose exec api alembic upgrade head
@@ -19,26 +76,11 @@ docker compose exec api ruff check .
 docker compose exec api pytest
 ```
 
-## First run
-
-There is no API route that creates the first SUPER_ADMIN — if there were,
-anyone could call it once on a fresh deploy.
+Web, from `web/`:
 
 ```bash
-docker compose exec api python -m app.bootstrap admin@example.com <password>
-```
-
-Then, as that user: create a tenant, create a TENANT_ADMIN inside it, and work
-as that admin. SUPER_ADMIN manages tenants and cannot read their attendance
-data.
-
-```bash
-TOKEN=$(curl -s localhost:8000/api/v1/auth/login \
-  -H 'content-type: application/json' \
-  -d '{"email":"admin@example.com","password":"<password>"}' | jq -r .access_token)
-
-curl -s localhost:8000/api/v1/tenants -H "authorization: Bearer $TOKEN" \
-  -H 'content-type: application/json' -d '{"name":"Sunrise Tuition","slug":"sunrise"}'
+npm test          # node --test, no test framework installed
+npm run build     # tsc --noEmit, then the production build
 ```
 
 ## Environment
@@ -49,6 +91,7 @@ curl -s localhost:8000/api/v1/tenants -H "authorization: Bearer $TOKEN" \
 | `JWT_SECRET` | `dev-secret-change-me` | **must** be set in any real deploy |
 | `ACCESS_TOKEN_MINUTES` | `30` | |
 | `REFRESH_TOKEN_DAYS` | `30` | |
+| `API_URL` | `http://localhost:8000` | dev-only; where Vite proxies `/api` |
 
 ## Layout
 
@@ -56,6 +99,24 @@ curl -s localhost:8000/api/v1/tenants -H "authorization: Bearer $TOKEN" \
 backend/app/models.py      every table from PROJECT_PLAN.md §4
 backend/app/policy.py      policy resolution + the built-in default
 backend/app/sessions.py    events -> attendance_sessions (derived, recomputable)
+backend/app/bootstrap.py   the first SUPER_ADMIN / TENANT_ADMIN; no API route can
 backend/app/routers/       auth, admin CRUD, policies, events + sync
-backend/tests/             isolation, sync, sessions, policy
+backend/tests/             isolation, sync, sessions, policy, bootstrap
+
+web/src/api.ts             typed fetch wrapper, token refresh on 401
+web/src/App.tsx            hash routing + layout; role picks the shell
+web/src/Live.tsx           today's sessions and recent events, polled
+web/src/Subjects.tsx       subject CRUD + bulk CSV import
+web/src/Reports.tsx        date-range report, CSV/XLSX export
+web/src/Policy.tsx         policy JSON editor + version history
+web/src/csv.ts             RFC 4180 parser for the importer (has tests)
 ```
+
+## What the web admin does not do yet
+
+- No tenant switcher. `tenant_id` is fixed on the user row and baked into the
+  JWT, so switching means logging in as a different tenant's admin.
+- No attendance marking. Events arrive from a device via `POST /events` or
+  `/sync/events`; the capture UI is Phase 3.
+- The policy editor edits the config as JSON, not as a form — the blob is
+  deliberately open-ended, and a form would silently drop keys it did not know.

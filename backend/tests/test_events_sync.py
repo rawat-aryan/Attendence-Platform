@@ -15,9 +15,9 @@ pytestmark = pytest.mark.usefixtures("clean")
 @pytest.fixture
 async def marker(client, session):
     tenant = await make_tenant(session, "gym", timezone="UTC")
-    await make_user(session, tenant, "marker@gym.test", Role.MARKER)
+    await make_user(session, tenant, "marker@gym.co", Role.MARKER)
     subject = await make_subject(session, tenant, "Member One")
-    token = await token_for(client, "marker@gym.test")
+    token = await token_for(client, "marker@gym.co")
     return token, subject
 
 
@@ -118,8 +118,8 @@ async def test_viewer_cannot_mark_attendance(client, session, marker):
     from app.models import Tenant
 
     tenant = await session.get(Tenant, tenant_id)
-    await make_user(session, tenant, "viewer@gym.test", Role.VIEWER)
-    token = await token_for(client, "viewer@gym.test")
+    await make_user(session, tenant, "viewer@gym.co", Role.VIEWER)
+    token = await token_for(client, "viewer@gym.co")
 
     r = await client.post("/api/v1/events", headers=auth(token), json=event(subject))
     assert r.status_code == 403

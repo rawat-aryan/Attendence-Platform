@@ -102,7 +102,7 @@ def test_overtime_outranks_late():
 
 async def test_recompute_is_idempotent(clean, session):
     tenant = await make_tenant(session, "school", timezone="Asia/Kolkata")
-    await make_user(session, tenant, "t@school.test", Role.TENANT_ADMIN)
+    await make_user(session, tenant, "t@school.co", Role.TENANT_ADMIN)
     subject = await make_subject(session, tenant, "Student")
 
     ist = ZoneInfo("Asia/Kolkata")

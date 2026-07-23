@@ -16,8 +16,8 @@ pytestmark = pytest.mark.usefixtures("clean")
 @pytest.fixture
 async def admin(client, session):
     tenant = await make_tenant(session, "tuition")
-    await make_user(session, tenant, "admin@tuition.test", Role.TENANT_ADMIN)
-    return await token_for(client, "admin@tuition.test"), tenant
+    await make_user(session, tenant, "admin@tuition.co", Role.TENANT_ADMIN)
+    return await token_for(client, "admin@tuition.co"), tenant
 
 
 async def test_fresh_tenant_gets_the_default_policy(client, admin):
@@ -25,7 +25,9 @@ async def test_fresh_tenant_gets_the_default_policy(client, admin):
     token, _ = admin
     r = await client.get("/api/v1/policies/effective", headers=auth(token))
     assert r.status_code == 200
-    assert r.json()["capture_methods"] == ["MANUAL", "PIN"]
+    # same shape as a saved policy — a device must never branch on two shapes
+    assert r.json()["config_json"]["capture_methods"] == ["MANUAL", "PIN"]
+    assert r.json()["version"] == 0  # 0 == running the built-in default
 
 
 async def test_each_save_is_a_new_version_not_an_edit(client, admin):
@@ -99,8 +101,8 @@ async def test_site_falls_back_to_tenant_policy_when_it_has_none(client, admin):
 
 async def test_marker_cannot_write_policy(client, session, admin):
     _, tenant = admin
-    await make_user(session, tenant, "marker@tuition.test", Role.MARKER)
-    token = await token_for(client, "marker@tuition.test")
+    await make_user(session, tenant, "marker@tuition.co", Role.MARKER)
+    token = await token_for(client, "marker@tuition.co")
 
     r = await client.post(
         "/api/v1/policies", headers=auth(token), json={"config_json": {"grace_period_min": 0}}
