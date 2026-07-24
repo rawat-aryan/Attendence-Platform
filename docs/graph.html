@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Import graph</title>
+<style>
+  html, body { margin: 0; height: 100%; font: 13px system-ui, sans-serif; background: #0e1116; color: #c9d1d9; }
+  #wrap { position: fixed; inset: 0; }
+  svg { width: 100%; height: 100%; display: block; cursor: grab; }
+  svg:active { cursor: grabbing; }
+  .node { cursor: pointer; }
+  .node-label { pointer-events: none; fill: #8b949e; font-size: 9px; }
+  #ui { position: fixed; top: 12px; left: 12px; display: flex; flex-direction: column; gap: 10px; }
+  #search { padding: 6px 10px; width: 220px; background: #161b22; border: 1px solid #30363d;
+            border-radius: 6px; color: #c9d1d9; font: inherit; }
+  #legend { background: rgba(22,27,34,.85); border: 1px solid #30363d; border-radius: 6px;
+            padding: 8px 10px; max-height: 60vh; overflow: auto; max-width: 240px; }
+  #legend div { display: flex; align-items: center; gap: 6px; margin: 3px 0; white-space: nowrap; }
+  #legend span { width: 11px; height: 11px; border-radius: 2px; flex: 0 0 auto; }
+  #tip { position: fixed; pointer-events: none; background: #161b22; border: 1px solid #30363d;
+         border-radius: 6px; padding: 5px 8px; font-size: 12px; display: none; max-width: 340px;
+         word-break: break-all; z-index: 10; }
+  #err { position: fixed; inset: 0; display: grid; place-items: center; padding: 2rem;
+         text-align: center; color: #f85149; }
+</style>
+</head>
+<body>
+<div id="wrap"><svg></svg></div>
+<div id="ui">
+  <input id="search" type="search" placeholder="Search files…" autocomplete="off">
+  <div id="legend"></div>
+</div>
+<div id="tip"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
+<script>
+d3.json("graph.json").then(render).catch(e => {
+  document.body.insertAdjacentHTML("beforeend",
+    `<div id="err">Could not load graph.json — ${e.message}</div>`);
+});
+
+function topDir(id) {
+  const i = id.indexOf("/");
+  return i === -1 ? "." : id.slice(0, i);
+}
+
+function render(graph) {
+  const nodes = graph.nodes.map(n => (typeof n === "string" ? { id: n } : { ...n }));
+  const ids = new Set(nodes.map(n => n.id));
+  // keep only links whose endpoints exist
+  const links = graph.links
+    .map(l => ({ source: l.source.id ?? l.source, target: l.target.id ?? l.target }))
+    .filter(l => ids.has(l.source) && ids.has(l.target));
+
+  // in-degree = how many files import this node (it is a link target)
+  const inDeg = new Map(nodes.map(n => [n.id, 0]));
+  for (const l of links) inDeg.set(l.target, inDeg.get(l.target) + 1);
+
+  const dirs = [...new Set(nodes.map(n => topDir(n.id)))].sort();
+  const color = d3.scaleOrdinal(dirs, d3.schemeTableau10.concat(d3.schemeSet3));
+  const r = d => 4 + Math.sqrt(inDeg.get(d.id)) * 3;
+
+  const svg = d3.select("svg");
+  const { width, height } = svg.node().getBoundingClientRect();
+
+  svg.append("defs").append("marker")
+    .attr("id", "arrow").attr("viewBox", "0 -5 10 10").attr("refX", 10)
+    .attr("markerWidth", 6).attr("markerHeight", 6).attr("orient", "auto")
+    .append("path").attr("d", "M0,-5L10,0L0,5").attr("fill", "#6e7681");
+
+  const root = svg.append("g");
+
+  const link = root.append("g")
+    .attr("stroke", "#6e7681").attr("stroke-opacity", 0.18)
+    .selectAll("line").data(links).join("line")
+    .attr("marker-end", "url(#arrow)");
+
+  const node = root.append("g")
+    .selectAll("circle").data(nodes).join("circle")
+    .attr("class", "node").attr("r", r)
+    .attr("fill", d => color(topDir(d.id)))
+    .attr("stroke", "#0e1116").attr("stroke-width", 1)
+    .call(drag);
+
+  const label = root.append("g")
+    .selectAll("text").data(nodes.filter(d => inDeg.get(d.id) >= 3)).join("text")
+    .attr("class", "node-label").attr("dx", 8).attr("dy", 3)
+    .text(d => d.id.split("/").pop());
+
+  const sim = d3.forceSimulation(nodes)
+    .force("charge", d3.forceManyBody().strength(-120))
+    .force("link", d3.forceLink(links).id(d => d.id).distance(40))
+    .force("center", d3.forceCenter(width / 2, height / 2))
+    .force("collide", d3.forceCollide().radius(d => r(d) + 2))
+    .on("tick", tick);
+
+  function tick() {
+    link.attr("x1", d => d.source.x).attr("y1", d => d.source.y)
+        .attr("x2", d => d.target.x).attr("y2", d => d.target.y);
+    node.attr("cx", d => d.x).attr("cy", d => d.y);
+    label.attr("x", d => d.x).attr("y", d => d.y);
+  }
+
+  // zoom / pan
+  svg.call(d3.zoom().scaleExtent([0.1, 8]).on("zoom", e => root.attr("transform", e.transform)));
+
+  // hover tooltip
+  const tip = d3.select("#tip");
+  node.on("mousemove", (e, d) => {
+    tip.style("display", "block").style("left", e.clientX + 12 + "px")
+       .style("top", e.clientY + 12 + "px")
+       .html(`${d.id}<br><b>${inDeg.get(d.id)}</b> importers`);
+  }).on("mouseleave", () => tip.style("display", "none"));
+
+  // legend
+  d3.select("#legend").selectAll("div").data(dirs).join("div")
+    .html(d => `<span style="background:${color(d)}"></span>${d}`);
+
+  // search dims non-matches
+  d3.select("#search").on("input", function () {
+    const q = this.value.trim().toLowerCase();
+    node.attr("opacity", d => !q || d.id.toLowerCase().includes(q) ? 1 : 0.08);
+    label.attr("opacity", d => !q || d.id.toLowerCase().includes(q) ? 1 : 0.08);
+    link.attr("stroke-opacity", q ? 0.05 : 0.18);
+  });
+
+  function drag(sel) {
+    return sel.call(d3.drag()
+      .on("start", (e, d) => { if (!e.active) sim.alphaTarget(0.3).restart(); d.fx = d.x; d.fy = d.y; })
+      .on("drag", (e, d) => { d.fx = e.x; d.fy = e.y; })
+      .on("end", (e, d) => { if (!e.active) sim.alphaTarget(0); d.fx = null; d.fy = null; }));
+  }
+}
+</script>
+</body>
+</html>
