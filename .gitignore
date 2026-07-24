@@ -9,3 +9,11 @@ __pycache__/
 node_modules/
 dist/
 
+# mobile / gradle
+.gradle/
+mobile/**/build/
+mobile/local.properties
+mobile/.kotlin/
+*.iml
+.idea/
+

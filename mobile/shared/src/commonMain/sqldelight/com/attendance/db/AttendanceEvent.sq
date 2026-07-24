@@ -1,0 +1,56 @@
+-- Local event log. Append-only, mirroring the backend attendance_events table.
+-- Full column set from day one on purpose: changing this schema later forces a
+-- migration across offline devices, the worst possible time (PROJECT_PLAN §8).
+-- The ONLY column ever written after insert is syncState (matches backend).
+CREATE TABLE attendanceEvent (
+    id             TEXT    NOT NULL PRIMARY KEY,  -- client-generated UUID, also the idempotency key
+    tenantId       TEXT    NOT NULL,
+    siteId         TEXT,
+    subjectId      TEXT    NOT NULL,
+    direction      TEXT    NOT NULL,              -- IN | OUT | PRESENT | ABSENT | LEAVE
+    deviceTime     INTEGER NOT NULL,              -- epoch millis, UTC
+    serverTime     INTEGER,                       -- null until the server assigns it on sync
+    effectiveTime  INTEGER NOT NULL,              -- epoch millis, UTC
+    captureMethod  TEXT    NOT NULL,              -- FACE | FINGERPRINT | QR | NFC | MANUAL | GEO | PIN | RFID
+    actorId        TEXT,                          -- who marked it; == subjectId means self-marked
+    confidence     REAL,                          -- 0..1 for biometric, null otherwise
+    evidenceRef    TEXT,                          -- optional photo/audit blob reference (Phase 4+)
+    lat            REAL,                           -- geofence (Phase 4+)
+    lng            REAL,
+    accuracyM      REAL,
+    deviceId       TEXT,
+    isOverride     INTEGER NOT NULL DEFAULT 0,    -- corrections are new rows with isOverride=1, never mutations
+    overrideReason TEXT,
+    syncState      TEXT    NOT NULL DEFAULT 'PENDING',  -- offline-first: local writes start PENDING
+    createdAt      INTEGER NOT NULL
+);
+
+CREATE INDEX idx_event_syncState ON attendanceEvent(syncState);
+
+insert:
+INSERT INTO attendanceEvent(
+    id, tenantId, siteId, subjectId, direction, deviceTime, serverTime, effectiveTime,
+    captureMethod, actorId, confidence, evidenceRef, lat, lng, accuracyM, deviceId,
+    isOverride, overrideReason, syncState, createdAt
+) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+
+selectPending:
+SELECT * FROM attendanceEvent WHERE syncState = 'PENDING' ORDER BY createdAt;
+
+countPending:
+SELECT count(*) FROM attendanceEvent WHERE syncState = 'PENDING';
+
+-- Current marks for a capture session: every event at/after `since`, oldest
+-- first so the caller can fold last-write-wins per subject.
+marksSince:
+SELECT subjectId, direction FROM attendanceEvent WHERE effectiveTime >= ? ORDER BY createdAt;
+
+selectAll:
+SELECT * FROM attendanceEvent ORDER BY createdAt DESC;
+
+countAll:
+SELECT count(*) FROM attendanceEvent;
+
+-- syncState is the one sanctioned post-insert write (see backend AttendanceEvent).
+setSyncState:
+UPDATE attendanceEvent SET syncState = ? WHERE id = ?;
