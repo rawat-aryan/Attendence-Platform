@@ -6,6 +6,7 @@
     <!-- usesCleartextTraffic: dev only, to reach the local backend over http
          (e.g. http://10.0.2.2:8000). Production is https. -->
     <application
+        android:name=".AttendanceApp"
         android:label="Attendance"
         android:usesCleartextTraffic="true"
         android:theme="@style/Theme.Attendance">

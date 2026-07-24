@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
@@ -16,6 +17,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
@@ -57,13 +59,13 @@ fun ManualRosterCapture(
     }
     val roster = remember { store.activeRoster(tenantId) }
     val marks = remember { mutableStateMapOf<String, Direction>().apply { putAll(store.marksSince(dayStart)) } }
-    var pending by remember { mutableStateOf(store.pendingCount()) }
+    // Live: reflects marks, the manual sync, and the background sync worker alike.
+    val pending by remember { store.observePendingCount() }.collectAsState(initial = store.pendingCount())
 
     fun set(subjectId: String, dir: Direction) {
         val prior = marks[subjectId]
         if (store.mark(tenantId, subjectId, dir, prior)) {
             marks[subjectId] = dir
-            pending = store.pendingCount()
         }
     }
 
@@ -73,7 +75,7 @@ fun ManualRosterCapture(
     val present = marks.values.count { it == Direction.PRESENT }
     val absent = marks.values.count { it == Direction.ABSENT }
 
-    Column(Modifier.fillMaxSize().padding(16.dp)) {
+    Column(Modifier.fillMaxSize().statusBarsPadding().padding(16.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
                 "Mark attendance",
@@ -92,7 +94,6 @@ fun ManualRosterCapture(
                             SyncResult.NothingToDo -> "Nothing to sync"
                             is SyncResult.Failed -> "Sync failed: ${r.error}"
                         }
-                        pending = store.pendingCount()
                         syncing = false
                     }
                 },

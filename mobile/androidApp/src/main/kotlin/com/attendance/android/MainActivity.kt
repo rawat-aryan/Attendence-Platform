@@ -10,19 +10,12 @@ import androidx.compose.material3.windowsizeclass.ExperimentalMaterial3WindowSiz
 import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.material3.windowsizeclass.calculateWindowSizeClass
 import androidx.compose.ui.Modifier
-import com.attendance.data.ApiClient
-import com.attendance.data.AttendanceStore
-import com.attendance.data.DatabaseDriverFactory
-import com.attendance.data.SyncEngine
-
 class MainActivity : ComponentActivity() {
 
     @OptIn(ExperimentalMaterial3WindowSizeClassApi::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val store = AttendanceStore(DatabaseDriverFactory(applicationContext))
-        store.seedDemoRosterIfEmpty(DevConfig.tenantId)
-        val syncEngine = SyncEngine(store, ApiClient(DevConfig.baseUrl), DevConfig.token, DevConfig.deviceId)
+        Graph.store.seedDemoRosterIfEmpty(DevConfig.tenantId)
         // Flush anything captured offline as soon as the network is available.
         WorkManagerSyncScheduler(applicationContext).scheduleOnReconnect()
         setContent {
@@ -30,7 +23,11 @@ class MainActivity : ComponentActivity() {
                 val widthClass = calculateWindowSizeClass(this).widthSizeClass
                 val columns = if (widthClass == WindowWidthSizeClass.Compact) 1 else 2
                 Surface(Modifier.fillMaxSize()) {
-                    ManualRosterCapture(store = store, syncEngine = syncEngine, columns = columns)
+                    ManualRosterCapture(
+                        store = Graph.store,
+                        syncEngine = Graph.syncEngine,
+                        columns = columns,
+                    )
                 }
             }
         }

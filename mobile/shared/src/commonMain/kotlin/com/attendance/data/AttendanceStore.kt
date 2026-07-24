@@ -1,5 +1,7 @@
 package com.attendance.data
 
+import app.cash.sqldelight.coroutines.asFlow
+import app.cash.sqldelight.coroutines.mapToOne
 import com.attendance.db.AttendanceDb
 import com.attendance.domain.AttendanceEvent
 import com.attendance.domain.CaptureMethod
@@ -7,6 +9,8 @@ import com.attendance.domain.Direction
 import com.attendance.domain.RosterMarkRules
 import com.attendance.domain.Subject
 import com.attendance.domain.SyncState
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.Flow
 import kotlinx.datetime.Clock
 import kotlinx.datetime.Instant
 import kotlin.uuid.ExperimentalUuidApi
@@ -94,6 +98,12 @@ class AttendanceStore(driverFactory: DatabaseDriverFactory) {
     }
 
     fun pendingCount(): Long = events.countPending().executeAsOne()
+
+    /** Live pending count. Emits whenever any writer on this store changes the
+     *  events table — the manual sync, a mark, or the background sync worker —
+     *  which is why UI and worker must share one store instance. */
+    fun observePendingCount(): Flow<Long> =
+        events.countPending().asFlow().mapToOne(Dispatchers.Default)
 
     /** All events still awaiting sync, as domain objects. */
     fun pendingEvents(): List<AttendanceEvent> =
