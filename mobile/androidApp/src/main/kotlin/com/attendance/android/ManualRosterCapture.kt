@@ -51,6 +51,7 @@ fun ManualRosterCapture(
     syncEngine: SyncEngine,
     columns: Int,
     onOpenPinPad: () -> Unit,
+    onSignOut: () -> Unit,
     tenantId: String = "demo-tenant",
 ) {
     val scope = rememberCoroutineScope()
@@ -85,6 +86,7 @@ fun ManualRosterCapture(
                 modifier = Modifier.weight(1f),
             )
             TextButton(onClick = onOpenPinPad) { Text("PIN pad") }
+            TextButton(onClick = onSignOut) { Text("Sign out") }
             Button(
                 enabled = !syncing,
                 onClick = {

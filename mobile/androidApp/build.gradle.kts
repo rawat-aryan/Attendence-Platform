@@ -15,12 +15,11 @@ android {
         versionCode = 1
         versionName = "0.1.0"
 
-        // Dev-only config; nothing secret is committed. Pass a token at build time:
-        //   ./gradlew :androidApp:installDebug -PauthToken=... -PapiBaseUrl=http://10.0.2.2:8000
+        // Dev-only config; nothing secret is committed. Auth is a runtime login now;
+        // only the backend base URL is build-injected:
+        //   ./gradlew :androidApp:installDebug -PapiBaseUrl=http://10.0.2.2:8000
         val apiBaseUrl = (project.findProperty("apiBaseUrl") as String?) ?: "http://10.0.2.2:8000"
-        val authToken = (project.findProperty("authToken") as String?) ?: ""
         buildConfigField("String", "API_BASE_URL", "\"$apiBaseUrl\"")
-        buildConfigField("String", "AUTH_TOKEN", "\"$authToken\"")
     }
 
     buildFeatures {

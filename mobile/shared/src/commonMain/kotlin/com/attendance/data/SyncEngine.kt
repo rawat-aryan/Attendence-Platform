@@ -17,24 +17,26 @@ sealed interface SyncResult {
 class SyncEngine(
     private val store: AttendanceStore,
     private val api: ApiClient,
-    private val token: String,
+    private val session: TokenSession,
     private val deviceId: String? = null,
 ) {
     suspend fun sync(): SyncResult {
         val pending = store.pendingEvents()
         if (pending.isEmpty()) return SyncResult.NothingToDo
+        val body = SyncInDto(events = pending.map { it.toEventInDto() }, deviceId = deviceId)
         return try {
-            val out = api.syncEvents(
-                SyncInDto(events = pending.map { it.toEventInDto() }, deviceId = deviceId),
-                token,
-            )
+            // authed() attaches the access token and, on a 401, refreshes once
+            // and retries — so an expired token self-heals instead of stalling.
+            val out = session.authed { access -> api.syncEvents(body, access) }
             val conflicts = out.conflicts.map { it.id }.toSet()
             out.accepted.forEach { id ->
                 store.setSyncState(id, if (id in conflicts) SyncState.CONFLICT else SyncState.SYNCED)
             }
             SyncResult.Done(accepted = out.accepted.size, conflicts = out.conflicts.size)
+        } catch (e: TokenSession.NotSignedIn) {
+            SyncResult.Failed("not signed in")
         } catch (e: Exception) {
-            // Offline or server error: leave everything PENDING to retry later.
+            // Offline, server error, or a dead session: leave everything PENDING.
             SyncResult.Failed(e.message ?: "sync failed")
         }
     }

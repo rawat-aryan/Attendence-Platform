@@ -27,11 +27,18 @@ class MainActivity : ComponentActivity() {
         scheduleSync()
         setContent {
             MaterialTheme {
+                var signedIn by rememberSaveable { mutableStateOf(Graph.tokenStore.tokens() != null) }
                 var pinMode by rememberSaveable { mutableStateOf(false) }
                 val widthClass = calculateWindowSizeClass(this).widthSizeClass
                 val columns = if (widthClass == WindowWidthSizeClass.Compact) 1 else 2
                 Surface(Modifier.fillMaxSize()) {
-                    if (pinMode) {
+                    if (!signedIn) {
+                        LoginScreen(
+                            api = Graph.api,
+                            tokenStore = Graph.tokenStore,
+                            onLoggedIn = { signedIn = true },
+                        )
+                    } else if (pinMode) {
                         PinCapture(
                             store = Graph.store,
                             onBack = { pinMode = false },
@@ -43,6 +50,10 @@ class MainActivity : ComponentActivity() {
                             syncEngine = Graph.syncEngine,
                             columns = columns,
                             onOpenPinPad = { pinMode = true },
+                            onSignOut = {
+                                Graph.tokenStore.clear()
+                                signedIn = false
+                            },
                         )
                     }
                 }
