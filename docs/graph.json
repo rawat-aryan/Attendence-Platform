@@ -1,0 +1,450 @@
+{
+  "nodes": [
+    {
+      "id": "backend/app/__init__.py"
+    },
+    {
+      "id": "backend/app/auth.py"
+    },
+    {
+      "id": "backend/app/bootstrap.py"
+    },
+    {
+      "id": "backend/app/db.py"
+    },
+    {
+      "id": "backend/app/main.py"
+    },
+    {
+      "id": "backend/app/models.py"
+    },
+    {
+      "id": "backend/app/policy.py"
+    },
+    {
+      "id": "backend/app/routers/__init__.py"
+    },
+    {
+      "id": "backend/app/routers/admin.py"
+    },
+    {
+      "id": "backend/app/routers/auth.py"
+    },
+    {
+      "id": "backend/app/routers/events.py"
+    },
+    {
+      "id": "backend/app/routers/policies.py"
+    },
+    {
+      "id": "backend/app/schemas.py"
+    },
+    {
+      "id": "backend/app/sessions.py"
+    },
+    {
+      "id": "backend/migrations/env.py"
+    },
+    {
+      "id": "backend/migrations/versions/20260723_1155_core_domain.py"
+    },
+    {
+      "id": "backend/tests/conftest.py"
+    },
+    {
+      "id": "backend/tests/test_bootstrap.py"
+    },
+    {
+      "id": "backend/tests/test_events_sync.py"
+    },
+    {
+      "id": "backend/tests/test_health.py"
+    },
+    {
+      "id": "backend/tests/test_isolation.py"
+    },
+    {
+      "id": "backend/tests/test_policy.py"
+    },
+    {
+      "id": "backend/tests/test_sessions.py"
+    },
+    {
+      "id": "web/src/App.tsx"
+    },
+    {
+      "id": "web/src/Live.tsx"
+    },
+    {
+      "id": "web/src/Login.tsx"
+    },
+    {
+      "id": "web/src/Policy.tsx"
+    },
+    {
+      "id": "web/src/Reports.tsx"
+    },
+    {
+      "id": "web/src/Subjects.tsx"
+    },
+    {
+      "id": "web/src/api.ts"
+    },
+    {
+      "id": "web/src/csv.test.ts"
+    },
+    {
+      "id": "web/src/csv.ts"
+    },
+    {
+      "id": "web/src/download.ts"
+    },
+    {
+      "id": "web/src/main.tsx"
+    },
+    {
+      "id": "web/src/time.ts"
+    },
+    {
+      "id": "web/src/ui.tsx"
+    }
+  ],
+  "links": [
+    {
+      "source": "backend/app/auth.py",
+      "target": "backend/app/db.py"
+    },
+    {
+      "source": "backend/app/auth.py",
+      "target": "backend/app/models.py"
+    },
+    {
+      "source": "backend/app/bootstrap.py",
+      "target": "backend/app/auth.py"
+    },
+    {
+      "source": "backend/app/bootstrap.py",
+      "target": "backend/app/db.py"
+    },
+    {
+      "source": "backend/app/bootstrap.py",
+      "target": "backend/app/models.py"
+    },
+    {
+      "source": "backend/app/main.py",
+      "target": "backend/app/db.py"
+    },
+    {
+      "source": "backend/app/main.py",
+      "target": "backend/app/routers/__init__.py"
+    },
+    {
+      "source": "backend/app/main.py",
+      "target": "backend/app/routers/admin.py"
+    },
+    {
+      "source": "backend/app/main.py",
+      "target": "backend/app/routers/auth.py"
+    },
+    {
+      "source": "backend/app/main.py",
+      "target": "backend/app/routers/events.py"
+    },
+    {
+      "source": "backend/app/main.py",
+      "target": "backend/app/routers/policies.py"
+    },
+    {
+      "source": "backend/app/models.py",
+      "target": "backend/app/db.py"
+    },
+    {
+      "source": "backend/app/policy.py",
+      "target": "backend/app/models.py"
+    },
+    {
+      "source": "backend/app/routers/admin.py",
+      "target": "backend/app/auth.py"
+    },
+    {
+      "source": "backend/app/routers/admin.py",
+      "target": "backend/app/db.py"
+    },
+    {
+      "source": "backend/app/routers/admin.py",
+      "target": "backend/app/models.py"
+    },
+    {
+      "source": "backend/app/routers/admin.py",
+      "target": "backend/app/schemas.py"
+    },
+    {
+      "source": "backend/app/routers/auth.py",
+      "target": "backend/app/auth.py"
+    },
+    {
+      "source": "backend/app/routers/auth.py",
+      "target": "backend/app/db.py"
+    },
+    {
+      "source": "backend/app/routers/auth.py",
+      "target": "backend/app/models.py"
+    },
+    {
+      "source": "backend/app/routers/auth.py",
+      "target": "backend/app/schemas.py"
+    },
+    {
+      "source": "backend/app/routers/events.py",
+      "target": "backend/app/auth.py"
+    },
+    {
+      "source": "backend/app/routers/events.py",
+      "target": "backend/app/db.py"
+    },
+    {
+      "source": "backend/app/routers/events.py",
+      "target": "backend/app/models.py"
+    },
+    {
+      "source": "backend/app/routers/events.py",
+      "target": "backend/app/policy.py"
+    },
+    {
+      "source": "backend/app/routers/events.py",
+      "target": "backend/app/routers/admin.py"
+    },
+    {
+      "source": "backend/app/routers/events.py",
+      "target": "backend/app/schemas.py"
+    },
+    {
+      "source": "backend/app/routers/events.py",
+      "target": "backend/app/sessions.py"
+    },
+    {
+      "source": "backend/app/routers/policies.py",
+      "target": "backend/app/auth.py"
+    },
+    {
+      "source": "backend/app/routers/policies.py",
+      "target": "backend/app/db.py"
+    },
+    {
+      "source": "backend/app/routers/policies.py",
+      "target": "backend/app/models.py"
+    },
+    {
+      "source": "backend/app/routers/policies.py",
+      "target": "backend/app/policy.py"
+    },
+    {
+      "source": "backend/app/routers/policies.py",
+      "target": "backend/app/routers/admin.py"
+    },
+    {
+      "source": "backend/app/routers/policies.py",
+      "target": "backend/app/schemas.py"
+    },
+    {
+      "source": "backend/app/schemas.py",
+      "target": "backend/app/models.py"
+    },
+    {
+      "source": "backend/app/sessions.py",
+      "target": "backend/app/models.py"
+    },
+    {
+      "source": "backend/app/sessions.py",
+      "target": "backend/app/policy.py"
+    },
+    {
+      "source": "backend/migrations/env.py",
+      "target": "backend/app/__init__.py"
+    },
+    {
+      "source": "backend/migrations/env.py",
+      "target": "backend/app/db.py"
+    },
+    {
+      "source": "backend/migrations/env.py",
+      "target": "backend/app/models.py"
+    },
+    {
+      "source": "backend/tests/conftest.py",
+      "target": "backend/app/auth.py"
+    },
+    {
+      "source": "backend/tests/conftest.py",
+      "target": "backend/app/db.py"
+    },
+    {
+      "source": "backend/tests/conftest.py",
+      "target": "backend/app/main.py"
+    },
+    {
+      "source": "backend/tests/conftest.py",
+      "target": "backend/app/models.py"
+    },
+    {
+      "source": "backend/tests/test_bootstrap.py",
+      "target": "backend/app/auth.py"
+    },
+    {
+      "source": "backend/tests/test_bootstrap.py",
+      "target": "backend/app/bootstrap.py"
+    },
+    {
+      "source": "backend/tests/test_bootstrap.py",
+      "target": "backend/app/models.py"
+    },
+    {
+      "source": "backend/tests/test_bootstrap.py",
+      "target": "backend/tests/conftest.py"
+    },
+    {
+      "source": "backend/tests/test_events_sync.py",
+      "target": "backend/app/models.py"
+    },
+    {
+      "source": "backend/tests/test_events_sync.py",
+      "target": "backend/tests/conftest.py"
+    },
+    {
+      "source": "backend/tests/test_health.py",
+      "target": "backend/app/main.py"
+    },
+    {
+      "source": "backend/tests/test_isolation.py",
+      "target": "backend/app/models.py"
+    },
+    {
+      "source": "backend/tests/test_isolation.py",
+      "target": "backend/tests/conftest.py"
+    },
+    {
+      "source": "backend/tests/test_policy.py",
+      "target": "backend/app/models.py"
+    },
+    {
+      "source": "backend/tests/test_policy.py",
+      "target": "backend/tests/conftest.py"
+    },
+    {
+      "source": "backend/tests/test_sessions.py",
+      "target": "backend/app/models.py"
+    },
+    {
+      "source": "backend/tests/test_sessions.py",
+      "target": "backend/app/policy.py"
+    },
+    {
+      "source": "backend/tests/test_sessions.py",
+      "target": "backend/app/sessions.py"
+    },
+    {
+      "source": "backend/tests/test_sessions.py",
+      "target": "backend/tests/conftest.py"
+    },
+    {
+      "source": "web/src/App.tsx",
+      "target": "web/src/Live.tsx"
+    },
+    {
+      "source": "web/src/App.tsx",
+      "target": "web/src/Login.tsx"
+    },
+    {
+      "source": "web/src/App.tsx",
+      "target": "web/src/Policy.tsx"
+    },
+    {
+      "source": "web/src/App.tsx",
+      "target": "web/src/Reports.tsx"
+    },
+    {
+      "source": "web/src/App.tsx",
+      "target": "web/src/Subjects.tsx"
+    },
+    {
+      "source": "web/src/App.tsx",
+      "target": "web/src/api.ts"
+    },
+    {
+      "source": "web/src/App.tsx",
+      "target": "web/src/ui.tsx"
+    },
+    {
+      "source": "web/src/Live.tsx",
+      "target": "web/src/api.ts"
+    },
+    {
+      "source": "web/src/Live.tsx",
+      "target": "web/src/time.ts"
+    },
+    {
+      "source": "web/src/Live.tsx",
+      "target": "web/src/ui.tsx"
+    },
+    {
+      "source": "web/src/Login.tsx",
+      "target": "web/src/api.ts"
+    },
+    {
+      "source": "web/src/Login.tsx",
+      "target": "web/src/ui.tsx"
+    },
+    {
+      "source": "web/src/Policy.tsx",
+      "target": "web/src/api.ts"
+    },
+    {
+      "source": "web/src/Policy.tsx",
+      "target": "web/src/time.ts"
+    },
+    {
+      "source": "web/src/Policy.tsx",
+      "target": "web/src/ui.tsx"
+    },
+    {
+      "source": "web/src/Reports.tsx",
+      "target": "web/src/api.ts"
+    },
+    {
+      "source": "web/src/Reports.tsx",
+      "target": "web/src/download.ts"
+    },
+    {
+      "source": "web/src/Reports.tsx",
+      "target": "web/src/time.ts"
+    },
+    {
+      "source": "web/src/Reports.tsx",
+      "target": "web/src/ui.tsx"
+    },
+    {
+      "source": "web/src/Subjects.tsx",
+      "target": "web/src/api.ts"
+    },
+    {
+      "source": "web/src/Subjects.tsx",
+      "target": "web/src/csv.ts"
+    },
+    {
+      "source": "web/src/Subjects.tsx",
+      "target": "web/src/ui.tsx"
+    },
+    {
+      "source": "web/src/csv.test.ts",
+      "target": "web/src/csv.ts"
+    },
+    {
+      "source": "web/src/main.tsx",
+      "target": "web/src/App.tsx"
+    },
+    {
+      "source": "web/src/ui.tsx",
+      "target": "web/src/api.ts"
+    }
+  ]
+}
