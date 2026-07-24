@@ -45,6 +45,12 @@ SELECT count(*) FROM attendanceEvent WHERE syncState = 'PENDING';
 marksSince:
 SELECT subjectId, direction FROM attendanceEvent WHERE effectiveTime >= ? ORDER BY createdAt;
 
+-- Most recent direction for one subject since `since`; drives PIN IN/OUT toggle.
+lastDirectionSince:
+SELECT direction FROM attendanceEvent
+WHERE subjectId = ? AND effectiveTime >= ?
+ORDER BY createdAt DESC LIMIT 1;
+
 selectAll:
 SELECT * FROM attendanceEvent ORDER BY createdAt DESC;
 

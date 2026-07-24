@@ -16,6 +16,7 @@ import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -49,6 +50,7 @@ fun ManualRosterCapture(
     store: AttendanceStore,
     syncEngine: SyncEngine,
     columns: Int,
+    onOpenPinPad: () -> Unit,
     tenantId: String = "demo-tenant",
 ) {
     val scope = rememberCoroutineScope()
@@ -82,6 +84,7 @@ fun ManualRosterCapture(
                 style = MaterialTheme.typography.headlineSmall,
                 modifier = Modifier.weight(1f),
             )
+            TextButton(onClick = onOpenPinPad) { Text("PIN pad") }
             Button(
                 enabled = !syncing,
                 onClick = {

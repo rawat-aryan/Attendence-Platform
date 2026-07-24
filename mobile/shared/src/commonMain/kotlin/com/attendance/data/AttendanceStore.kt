@@ -38,9 +38,17 @@ class AttendanceStore(driverFactory: DatabaseDriverFactory) {
     fun seedDemoRosterIfEmpty(tenantId: String) {
         if (subjects.count().executeAsOne() > 0L) return
         DEMO_ROSTER.forEachIndexed { i, (id, name) ->
-            subjects.upsert(id, tenantId, null, "R${i + 1}", name, 1)
+            subjects.upsert(id, tenantId, null, "R${i + 1}", name, 1, null)
         }
     }
+
+    /** Store a subject's PIN hash. Caller hashes; the raw PIN never reaches here. */
+    fun setPinHash(subjectId: String, pinHash: String) = subjects.setPinHash(pinHash, subjectId)
+
+    /** Resolve a self-service PIN (already hashed) to a subject, if any. */
+    fun findByPinHash(pinHash: String): Subject? =
+        subjects.findByPinHash(pinHash) { id, name, siteId -> Subject(id, name, siteId) }
+            .executeAsOneOrNull()
 
     companion object {
         val DEMO_ROSTER = listOf(
@@ -95,6 +103,45 @@ class AttendanceStore(driverFactory: DatabaseDriverFactory) {
             )
         )
         return true
+    }
+
+    /**
+     * Record a self-service PIN check-in/out. actorId == subjectId (self-marked).
+     * Direction toggles: if the subject's last event since [dayStart] was IN,
+     * this is OUT; otherwise IN. Each is its own event, never an override.
+     * Returns the direction recorded.
+     */
+    @OptIn(ExperimentalUuidApi::class)
+    fun recordPin(tenantId: String, subjectId: String, dayStart: Instant): Direction {
+        val last = events.lastDirectionSince(subjectId, dayStart.toEpochMilliseconds())
+            .executeAsOneOrNull()
+        val direction = if (last == Direction.IN.name) Direction.OUT else Direction.IN
+        val now = Clock.System.now()
+        record(
+            AttendanceEvent(
+                id = Uuid.random().toString(),
+                tenantId = tenantId,
+                siteId = null,
+                subjectId = subjectId,
+                direction = direction,
+                deviceTime = now,
+                serverTime = null,
+                effectiveTime = now,
+                captureMethod = CaptureMethod.PIN,
+                actorId = subjectId, // self-marked
+                confidence = null,
+                evidenceRef = null,
+                lat = null,
+                lng = null,
+                accuracyM = null,
+                deviceId = null,
+                isOverride = false,
+                overrideReason = null,
+                syncState = SyncState.PENDING,
+                createdAt = now,
+            )
+        )
+        return direction
     }
 
     fun pendingCount(): Long = events.countPending().executeAsOne()

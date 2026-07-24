@@ -6,19 +6,28 @@ CREATE TABLE subject (
     siteId      TEXT,
     externalRef TEXT,
     displayName TEXT    NOT NULL,
-    isActive    INTEGER NOT NULL DEFAULT 1
+    isActive    INTEGER NOT NULL DEFAULT 1,
+    pinHash     TEXT    -- SHA-256 of the self-service PIN; never the PIN itself
 );
 
 CREATE INDEX idx_subject_tenant ON subject(tenantId, isActive);
 
 upsert:
-INSERT OR REPLACE INTO subject(id, tenantId, siteId, externalRef, displayName, isActive)
-VALUES (?, ?, ?, ?, ?, ?);
+INSERT OR REPLACE INTO subject(id, tenantId, siteId, externalRef, displayName, isActive, pinHash)
+VALUES (?, ?, ?, ?, ?, ?, ?);
+
+setPinHash:
+UPDATE subject SET pinHash = ? WHERE id = ?;
 
 activeForTenant:
 SELECT id, displayName, siteId FROM subject
 WHERE tenantId = ? AND isActive = 1
 ORDER BY displayName;
+
+findByPinHash:
+SELECT id, displayName, siteId FROM subject
+WHERE pinHash = ? AND isActive = 1
+LIMIT 1;
 
 count:
 SELECT count(*) FROM subject;
