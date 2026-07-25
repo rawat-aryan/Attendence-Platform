@@ -61,8 +61,24 @@ export interface SubjectIn {
   site_id?: string | null;
   external_ref?: string | null;
   phone?: string | null;
+  is_active?: boolean;
   valid_from?: string | null;
   valid_until?: string | null;
+}
+
+export interface SiteIn {
+  name: string;
+  timezone: string;
+  geofence_lat?: number | null;
+  geofence_lng?: number | null;
+  geofence_radius_m?: number | null;
+}
+
+export interface UserIn {
+  email: string;
+  password: string;
+  role: Role;
+  phone?: string | null;
 }
 
 export interface AttendanceEvent {
@@ -217,7 +233,13 @@ export const api = {
   myTenant: () => request<Tenant>("/tenants/me"),
   tenants: () => request<Tenant[]>("/tenants"),
   sites: () => request<Site[]>("/sites"),
+  createSite: (body: SiteIn) =>
+    request<Site>("/sites", { method: "POST", body: JSON.stringify(body) }),
+
   users: () => request<User[]>("/users"),
+  /** TENANT_ADMIN only. The API refuses to mint a SUPER_ADMIN through here. */
+  createUser: (body: UserIn) =>
+    request<User>("/users", { method: "POST", body: JSON.stringify(body) }),
 
   subjects: (site_id?: string) => request<Subject[]>(`/subjects${qs({ site_id })}`),
   createSubject: (body: SubjectIn) =>

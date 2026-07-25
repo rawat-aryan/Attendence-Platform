@@ -1,7 +1,18 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { api, type Tenant } from "./api";
-import { Button, Card, Empty, ErrorBox, Field, Select, Table, Td, Textarea } from "./ui";
+import {
+  Button,
+  Card,
+  Empty,
+  ErrorBox,
+  Field,
+  PageHeader,
+  Select,
+  Table,
+  Td,
+  Textarea,
+} from "./ui";
 import { dateTimeIn } from "./time";
 
 /** Edits the policy blob as JSON rather than as a form.
@@ -56,8 +67,16 @@ export function Policy({ tenant }: { tenant: Tenant }) {
   }
 
   return (
-    <div className="space-y-4">
-      <Card title="Scope">
+    <div className="space-y-5">
+      <PageHeader
+        title="Policy"
+        description="Client behaviour is config, not code. Devices cache it and keep working offline."
+      />
+
+      <Card
+        title="Scope"
+        description="A site policy overrides the tenant one. Saving always writes a new version — nothing is edited in place, so devices on an older cached version keep working."
+      >
         <div className="max-w-xs">
           <Field label="Applies to">
             <Select value={siteId} onChange={(e) => setSiteId(e.target.value)}>
@@ -70,11 +89,6 @@ export function Policy({ tenant }: { tenant: Tenant }) {
             </Select>
           </Field>
         </div>
-        <p className="mt-2 text-xs text-slate-500">
-          A site policy overrides the tenant one. Saving always writes a new
-          version — nothing is edited in place, so devices on an older cached
-          version keep working.
-        </p>
       </Card>
 
       <Card
@@ -117,7 +131,7 @@ export function Policy({ tenant }: { tenant: Tenant }) {
         </div>
         <div className="mt-3 space-y-2">
           {jsonError && (
-            <p className="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+            <p className="rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive">
               {jsonError}
             </p>
           )}
@@ -132,8 +146,10 @@ export function Policy({ tenant }: { tenant: Tenant }) {
           <Table head={["Version", "Effective from", ""]}>
             {versions.data.map((p) => (
               <tr key={p.id}>
-                <Td className="font-medium tabular-nums">v{p.version}</Td>
-                <Td className="text-slate-500">{dateTimeIn(p.effective_from, tenant.timezone)}</Td>
+                <Td className="font-medium">v{p.version}</Td>
+                <Td className="text-muted-foreground">
+                  {dateTimeIn(p.effective_from, tenant.timezone)}
+                </Td>
                 <Td>
                   <Button
                     variant="ghost"

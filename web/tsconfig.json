@@ -15,7 +15,10 @@
     "verbatimModuleSyntax": true,
     // the csv tests are run by `node --test`, which resolves the .ts extension itself
     "allowImportingTsExtensions": true,
-    "types": ["vite/client", "node"]
+    "types": ["vite/client", "node"],
+    // shadcn/ui generates components that import via `@/...`
+    "baseUrl": ".",
+    "paths": { "@/*": ["./src/*"] }
   },
   "include": ["src", "vite.config.ts"]
 }

@@ -104,6 +104,10 @@ class SubjectIn(BaseModel):
     user_id: uuid.UUID | None = None
     external_ref: str | None = None
     phone: str | None = None
+    # Deactivation is how a person leaves the roster — the row stays, so their
+    # past events keep resolving to a name. PATCH applies this only when sent
+    # (exclude_unset); on create the default matches the column default.
+    is_active: bool = True
     valid_from: date | None = None
     valid_until: date | None = None
     metadata_json: dict = Field(default_factory=dict)
