@@ -104,19 +104,55 @@ backend/app/routers/       auth, admin CRUD, policies, events + sync
 backend/tests/             isolation, sync, sessions, policy, bootstrap
 
 web/src/api.ts             typed fetch wrapper, token refresh on 401
-web/src/App.tsx            hash routing + layout; role picks the shell
+web/src/App.tsx            hash routing + sidebar shell; role picks the shell
+web/src/ui.tsx             shared primitives over shadcn/ui
+web/src/theme.ts           light/dark toggle (initial class set in index.html)
 web/src/Live.tsx           today's sessions and recent events, polled
-web/src/Subjects.tsx       subject CRUD + bulk CSV import
+web/src/People.tsx         people CRUD + bulk CSV import
+web/src/Sites.tsx          sites CRUD
+web/src/Staff.tsx          login accounts; make a MARKER for the mobile app
 web/src/Reports.tsx        date-range report, CSV/XLSX export
 web/src/Policy.tsx         policy JSON editor + version history
 web/src/csv.ts             RFC 4180 parser for the importer (has tests)
+
+mobile/shared/.../RosterSync.kt     pulls /subjects down to the device
+mobile/androidApp/.../ManagePeople.kt  admin-only people screen
+mobile/androidApp/.../Theme.kt      brand colours, light and dark
 ```
 
-## What the web admin does not do yet
+`subjects` in the API and DB is **People** on screen — the schema word is
+deliberately generic (gym member, student, worker) and reads badly in a UI.
+Change it in `People.tsx` and the nav label if a client wants "Students".
+
+## The mobile app
+
+`/mobile` is a KMP project; Android is the ship target. Build with Android
+Studio's bundled JDK — the system JDK is too new for the pinned Gradle:
+
+```bash
+cd mobile
+JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home" \
+  ./gradlew :androidApp:installDebug -PapiBaseUrl=http://10.0.2.2:8000
+```
+
+`10.0.2.2` is how the emulator reaches a backend on the host. Sign in with a
+staff account — make one under **Staff** in the web console. A `MARKER` gets
+Mark and PIN pad; a `TENANT_ADMIN` or `SITE_MANAGER` also gets **People**.
+
+The roster syncs down from `GET /subjects` on sign-in, once per launch, and from
+the refresh button. Self-service PINs are **device-local**: the server has no PIN
+column, so a PIN set on one tablet does not follow the person to another. Roster
+refreshes preserve them.
+
+## What is not built yet
 
 - No tenant switcher. `tenant_id` is fixed on the user row and baked into the
   JWT, so switching means logging in as a different tenant's admin.
-- No attendance marking. Events arrive from a device via `POST /events` or
-  `/sync/events`; the capture UI is Phase 3.
+- No attendance marking on the web. Events arrive from a device via
+  `POST /events` or `/sync/events`.
 - The policy editor edits the config as JSON, not as a form — the blob is
   deliberately open-ended, and a form would silently drop keys it did not know.
+- No staff deactivation or role change; people can be deactivated, users cannot.
+- Server-side PIN enrollment (the `enrollments` table in PROJECT_PLAN §4) — see
+  the device-local caveat above.
+- Phase 4: QR, NFC, geofence, kiosk mode.
