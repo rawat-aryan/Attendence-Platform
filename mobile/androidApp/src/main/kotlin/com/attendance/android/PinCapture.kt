@@ -50,9 +50,9 @@ private sealed interface Feedback {
 @Composable
 fun PinCapture(
     store: AttendanceStore,
-    onBack: () -> Unit,
+    tenantId: String,
     onRecorded: () -> Unit,
-    tenantId: String = "demo-tenant",
+    modifier: Modifier = Modifier,
 ) {
     val dayStart = remember {
         val tz = TimeZone.currentSystemDefault()
@@ -85,14 +85,9 @@ fun PinCapture(
     }
 
     Column(
-        Modifier.fillMaxSize().statusBarsPadding().padding(16.dp),
+        modifier.fillMaxSize().padding(16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text("PIN check-in", style = MaterialTheme.typography.headlineSmall, modifier = Modifier.weight(1f))
-            TextButton(onClick = onBack) { Text("Roster") }
-        }
-
         val message = when (val f = feedback) {
             is Feedback.Ok -> f.text
             is Feedback.Error -> f.text

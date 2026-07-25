@@ -1,6 +1,7 @@
 package com.attendance.data
 
 import app.cash.sqldelight.coroutines.asFlow
+import app.cash.sqldelight.coroutines.mapToList
 import app.cash.sqldelight.coroutines.mapToOne
 import com.attendance.db.AttendanceDb
 import com.attendance.domain.AttendanceEvent
@@ -28,38 +29,68 @@ class AttendanceStore(driverFactory: DatabaseDriverFactory) {
 
     // ---- Roster ----
 
-    fun activeRoster(tenantId: String): List<Subject> =
-        subjects.activeForTenant(tenantId) { id, name, siteId -> Subject(id, name, siteId) }
-            .executeAsList()
+    // `hasPin` comes back as a Boolean because SQLDelight types `IS NOT NULL`
+    // as one; `isActive` is a plain INTEGER column, so it stays a Long.
+    private val toSubject = {
+            id: String, name: String, siteId: String?, ref: String?, active: Long, hasPin: Boolean ->
+        Subject(id, name, siteId, ref, active == 1L, hasPin)
+    }
 
-    /** Seed a demo class so the offline flow is usable before sync exists.
-     *  IDs are fixed UUIDs so they line up with backend subject rows during a
-     *  sync demo. ponytail: stopgap — replace with subjects synced down. */
-    fun seedDemoRosterIfEmpty(tenantId: String) {
-        if (subjects.count().executeAsOne() > 0L) return
-        DEMO_ROSTER.forEachIndexed { i, (id, name) ->
-            subjects.upsert(id, tenantId, null, "R${i + 1}", name, 1, null)
+    fun activeRoster(tenantId: String): List<Subject> =
+        subjects.activeForTenant(tenantId, toSubject).executeAsList()
+
+    /** Live roster for capture. Reacts to a sync-down or an admin edit made on
+     *  this device, for the same shared-store reason as [observePendingCount]. */
+    fun observeActiveRoster(tenantId: String): Flow<List<Subject>> =
+        subjects.activeForTenant(tenantId, toSubject).asFlow().mapToList(Dispatchers.Default)
+
+    /** Admin listing — includes deactivated people so they can be brought back. */
+    fun observeFullRoster(tenantId: String): Flow<List<Subject>> =
+        subjects.allForTenant(tenantId, toSubject).asFlow().mapToList(Dispatchers.Default)
+
+    /**
+     * Replace the local roster with what the server just returned.
+     *
+     * Upsert rather than delete-and-insert: PIN hashes live only on this device
+     * (the server has no PIN column), so wiping rows would silently unenroll
+     * everybody. People removed server-side arrive as `isActive = false` — the
+     * backend deactivates, it never deletes.
+     */
+    fun replaceRoster(rows: List<SubjectDto>) {
+        db.transaction {
+            rows.forEach { s ->
+                val active = if (s.isActive) 1L else 0L
+                subjects.insertIfMissing(
+                    id = s.id,
+                    tenantId = s.tenantId,
+                    siteId = s.siteId,
+                    externalRef = s.externalRef,
+                    displayName = s.displayName,
+                    isActive = active,
+                )
+                subjects.updateFromServer(
+                    tenantId = s.tenantId,
+                    siteId = s.siteId,
+                    externalRef = s.externalRef,
+                    displayName = s.displayName,
+                    isActive = active,
+                    id = s.id,
+                )
+            }
         }
     }
 
     /** Store a subject's PIN hash. Caller hashes; the raw PIN never reaches here. */
-    fun setPinHash(subjectId: String, pinHash: String) = subjects.setPinHash(pinHash, subjectId)
+    fun setPinHash(subjectId: String, pinHash: String?) = subjects.setPinHash(pinHash, subjectId)
+
+    /** True when another person on this device already uses that PIN. Two
+     *  matches would make [findByPinHash] resolve to whichever sorts first. */
+    fun pinTakenByAnother(pinHash: String, subjectId: String): Boolean =
+        subjects.countOtherWithPinHash(pinHash, subjectId).executeAsOne() > 0L
 
     /** Resolve a self-service PIN (already hashed) to a subject, if any. */
     fun findByPinHash(pinHash: String): Subject? =
-        subjects.findByPinHash(pinHash) { id, name, siteId -> Subject(id, name, siteId) }
-            .executeAsOneOrNull()
-
-    companion object {
-        val DEMO_ROSTER = listOf(
-            "00000000-0000-4000-8000-000000000001" to "Aarav Sharma",
-            "00000000-0000-4000-8000-000000000002" to "Diya Patel",
-            "00000000-0000-4000-8000-000000000003" to "Kabir Singh",
-            "00000000-0000-4000-8000-000000000004" to "Ananya Rao",
-            "00000000-0000-4000-8000-000000000005" to "Vivaan Gupta",
-            "00000000-0000-4000-8000-000000000006" to "Ishaan Nair",
-        )
-    }
+        subjects.findByPinHash(pinHash, toSubject).executeAsOneOrNull()
 
     // ---- Capture ----
 

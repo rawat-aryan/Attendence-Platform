@@ -12,22 +12,51 @@ CREATE TABLE subject (
 
 CREATE INDEX idx_subject_tenant ON subject(tenantId, isActive);
 
-upsert:
-INSERT OR REPLACE INTO subject(id, tenantId, siteId, externalRef, displayName, isActive, pinHash)
-VALUES (?, ?, ?, ?, ?, ?, ?);
+-- Roster sync-down, in two statements rather than an UPSERT: minSdk 26 ships
+-- SQLite 3.18, which predates ON CONFLICT ... DO UPDATE. Insert-or-ignore then
+-- update gets the same result on every supported device.
+--
+-- pinHash is deliberately absent from the UPDATE: PINs are device-local (the
+-- server has no PIN column), so a refresh must never wipe one already set here.
+insertIfMissing:
+INSERT OR IGNORE INTO subject(id, tenantId, siteId, externalRef, displayName, isActive, pinHash)
+VALUES (?, ?, ?, ?, ?, ?, NULL);
+
+updateFromServer:
+UPDATE subject SET
+    tenantId    = ?,
+    siteId      = ?,
+    externalRef = ?,
+    displayName = ?,
+    isActive    = ?
+WHERE id = ?;
 
 setPinHash:
 UPDATE subject SET pinHash = ? WHERE id = ?;
 
 activeForTenant:
-SELECT id, displayName, siteId FROM subject
+SELECT id, displayName, siteId, externalRef, isActive, pinHash IS NOT NULL AS hasPin
+FROM subject
 WHERE tenantId = ? AND isActive = 1
 ORDER BY displayName;
 
+-- Admin view: inactive people are shown too, so they can be reactivated.
+allForTenant:
+SELECT id, displayName, siteId, externalRef, isActive, pinHash IS NOT NULL AS hasPin
+FROM subject
+WHERE tenantId = ?
+ORDER BY isActive DESC, displayName;
+
 findByPinHash:
-SELECT id, displayName, siteId FROM subject
+SELECT id, displayName, siteId, externalRef, isActive, pinHash IS NOT NULL AS hasPin
+FROM subject
 WHERE pinHash = ? AND isActive = 1
 LIMIT 1;
+
+-- True when this hash already belongs to somebody else. Two people sharing a
+-- PIN would make findByPinHash resolve to whoever sorts first.
+countOtherWithPinHash:
+SELECT count(*) FROM subject WHERE pinHash = ? AND id != ?;
 
 count:
 SELECT count(*) FROM subject;

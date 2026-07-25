@@ -1,10 +1,14 @@
 package com.attendance.domain
 
-/** A single roster entry shown during capture. */
+/** A single roster entry. [hasPin] is device-local: the server has no PIN
+ *  column, so it only ever reflects what was set on this device. */
 data class Subject(
     val id: String,
     val displayName: String,
     val siteId: String?,
+    val externalRef: String? = null,
+    val isActive: Boolean = true,
+    val hasPin: Boolean = false,
 )
 
 /**

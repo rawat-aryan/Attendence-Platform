@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Brand primary. Keep in sync with BrandPrimary in Theme.kt and the
+         brand hue variable in web/src/index.css. -->
+    <color name="ic_launcher_background">#5B4BD6</color>
+</resources>

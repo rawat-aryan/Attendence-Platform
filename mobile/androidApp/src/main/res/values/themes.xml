@@ -1,5 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Window chrome only; Compose's MaterialTheme does the actual UI theming. -->
-    <style name="Theme.Attendance" parent="@android:style/Theme.Material.Light.NoActionBar" />
+    <!-- Window chrome only; Compose's MaterialTheme does the actual UI theming.
+         The window background matters for the frame before Compose first draws,
+         which is why values-night overrides it. -->
+    <style name="Theme.Attendance" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">#FCFBFF</item>
+    </style>
 </resources>

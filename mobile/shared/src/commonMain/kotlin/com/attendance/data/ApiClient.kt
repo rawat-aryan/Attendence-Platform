@@ -4,7 +4,9 @@ import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.plugins.ClientRequestException
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
+import io.ktor.client.request.get
 import io.ktor.client.request.header
+import io.ktor.client.request.patch
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
 import io.ktor.http.ContentType
@@ -56,6 +58,34 @@ class ApiClient(private val baseUrl: String) {
             setBody(body)
         }.body()
 
+    /** Who this token belongs to — the source of the real tenant id and role. */
+    suspend fun me(token: String): MeDto =
+        http.get("$baseUrl/api/v1/auth/me") {
+            header(HttpHeaders.Authorization, "Bearer $token")
+        }.body()
+
+    /** The tenant's roster. Allowed for MARKER, so every signed-in device can
+     *  pull it — the server filters by tenant, never the client. */
+    suspend fun subjects(token: String): List<SubjectDto> =
+        http.get("$baseUrl/api/v1/subjects") {
+            header(HttpHeaders.Authorization, "Bearer $token")
+        }.body()
+
+    /** TENANT_ADMIN / SITE_MANAGER only; a MARKER gets 403. */
+    suspend fun createSubject(body: SubjectInDto, token: String): SubjectDto =
+        http.post("$baseUrl/api/v1/subjects") {
+            header(HttpHeaders.Authorization, "Bearer $token")
+            contentType(ContentType.Application.Json)
+            setBody(body)
+        }.body()
+
+    suspend fun updateSubject(id: String, body: SubjectInDto, token: String): SubjectDto =
+        http.patch("$baseUrl/api/v1/subjects/$id") {
+            header(HttpHeaders.Authorization, "Bearer $token")
+            contentType(ContentType.Application.Json)
+            setBody(body)
+        }.body()
+
     fun close() = http.close()
 
     companion object {
@@ -63,5 +93,10 @@ class ApiClient(private val baseUrl: String) {
         val isUnauthorized: (Throwable) -> Boolean = { e ->
             e is ClientRequestException && e.response.status == HttpStatusCode.Unauthorized
         }
+
+        /** True when the server answered and rejected us, false when we never
+         *  reached it. Lets a caller tell "wrong password" from "no network"
+         *  without importing Ktor. */
+        val isRejectedByServer: (Throwable) -> Boolean = { e -> e is ClientRequestException }
     }
 }
