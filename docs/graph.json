@@ -70,7 +70,13 @@
       "id": "backend/tests/test_sessions.py"
     },
     {
+      "id": "backend/tests/test_subjects.py"
+    },
+    {
       "id": "web/src/App.tsx"
+    },
+    {
+      "id": "web/src/Capture.tsx"
     },
     {
       "id": "web/src/Live.tsx"
@@ -79,16 +85,73 @@
       "id": "web/src/Login.tsx"
     },
     {
+      "id": "web/src/Logo.tsx"
+    },
+    {
+      "id": "web/src/People.tsx"
+    },
+    {
       "id": "web/src/Policy.tsx"
     },
     {
       "id": "web/src/Reports.tsx"
     },
     {
-      "id": "web/src/Subjects.tsx"
+      "id": "web/src/Sites.tsx"
+    },
+    {
+      "id": "web/src/Staff.tsx"
     },
     {
       "id": "web/src/api.ts"
+    },
+    {
+      "id": "web/src/components/ui/alert.tsx"
+    },
+    {
+      "id": "web/src/components/ui/badge.tsx"
+    },
+    {
+      "id": "web/src/components/ui/button.tsx"
+    },
+    {
+      "id": "web/src/components/ui/card.tsx"
+    },
+    {
+      "id": "web/src/components/ui/dialog.tsx"
+    },
+    {
+      "id": "web/src/components/ui/dropdown-menu.tsx"
+    },
+    {
+      "id": "web/src/components/ui/input.tsx"
+    },
+    {
+      "id": "web/src/components/ui/label.tsx"
+    },
+    {
+      "id": "web/src/components/ui/progress.tsx"
+    },
+    {
+      "id": "web/src/components/ui/select.tsx"
+    },
+    {
+      "id": "web/src/components/ui/separator.tsx"
+    },
+    {
+      "id": "web/src/components/ui/skeleton.tsx"
+    },
+    {
+      "id": "web/src/components/ui/sonner.tsx"
+    },
+    {
+      "id": "web/src/components/ui/table.tsx"
+    },
+    {
+      "id": "web/src/components/ui/textarea.tsx"
+    },
+    {
+      "id": "web/src/components/ui/tooltip.tsx"
     },
     {
       "id": "web/src/csv.test.ts"
@@ -100,7 +163,19 @@
       "id": "web/src/download.ts"
     },
     {
+      "id": "web/src/lib/utils.ts"
+    },
+    {
       "id": "web/src/main.tsx"
+    },
+    {
+      "id": "web/src/marks.test.ts"
+    },
+    {
+      "id": "web/src/marks.ts"
+    },
+    {
+      "id": "web/src/theme.ts"
     },
     {
       "id": "web/src/time.ts"
@@ -347,12 +422,32 @@
       "target": "backend/tests/conftest.py"
     },
     {
+      "source": "backend/tests/test_subjects.py",
+      "target": "backend/app/models.py"
+    },
+    {
+      "source": "backend/tests/test_subjects.py",
+      "target": "backend/tests/conftest.py"
+    },
+    {
+      "source": "web/src/App.tsx",
+      "target": "web/src/Capture.tsx"
+    },
+    {
       "source": "web/src/App.tsx",
       "target": "web/src/Live.tsx"
     },
     {
       "source": "web/src/App.tsx",
       "target": "web/src/Login.tsx"
+    },
+    {
+      "source": "web/src/App.tsx",
+      "target": "web/src/Logo.tsx"
+    },
+    {
+      "source": "web/src/App.tsx",
+      "target": "web/src/People.tsx"
     },
     {
       "source": "web/src/App.tsx",
@@ -364,19 +459,75 @@
     },
     {
       "source": "web/src/App.tsx",
-      "target": "web/src/Subjects.tsx"
+      "target": "web/src/Sites.tsx"
+    },
+    {
+      "source": "web/src/App.tsx",
+      "target": "web/src/Staff.tsx"
     },
     {
       "source": "web/src/App.tsx",
       "target": "web/src/api.ts"
+    },
+    {
+      "source": "web/src/App.tsx",
+      "target": "web/src/components/ui/button.tsx"
+    },
+    {
+      "source": "web/src/App.tsx",
+      "target": "web/src/components/ui/dropdown-menu.tsx"
+    },
+    {
+      "source": "web/src/App.tsx",
+      "target": "web/src/components/ui/sonner.tsx"
+    },
+    {
+      "source": "web/src/App.tsx",
+      "target": "web/src/lib/utils.ts"
+    },
+    {
+      "source": "web/src/App.tsx",
+      "target": "web/src/theme.ts"
     },
     {
       "source": "web/src/App.tsx",
       "target": "web/src/ui.tsx"
     },
     {
+      "source": "web/src/Capture.tsx",
+      "target": "web/src/api.ts"
+    },
+    {
+      "source": "web/src/Capture.tsx",
+      "target": "web/src/components/ui/progress.tsx"
+    },
+    {
+      "source": "web/src/Capture.tsx",
+      "target": "web/src/lib/utils.ts"
+    },
+    {
+      "source": "web/src/Capture.tsx",
+      "target": "web/src/marks.ts"
+    },
+    {
+      "source": "web/src/Capture.tsx",
+      "target": "web/src/time.ts"
+    },
+    {
+      "source": "web/src/Capture.tsx",
+      "target": "web/src/ui.tsx"
+    },
+    {
       "source": "web/src/Live.tsx",
       "target": "web/src/api.ts"
+    },
+    {
+      "source": "web/src/Live.tsx",
+      "target": "web/src/components/ui/progress.tsx"
+    },
+    {
+      "source": "web/src/Live.tsx",
+      "target": "web/src/lib/utils.ts"
     },
     {
       "source": "web/src/Live.tsx",
@@ -388,10 +539,34 @@
     },
     {
       "source": "web/src/Login.tsx",
+      "target": "web/src/Logo.tsx"
+    },
+    {
+      "source": "web/src/Login.tsx",
       "target": "web/src/api.ts"
     },
     {
       "source": "web/src/Login.tsx",
+      "target": "web/src/components/ui/card.tsx"
+    },
+    {
+      "source": "web/src/Login.tsx",
+      "target": "web/src/ui.tsx"
+    },
+    {
+      "source": "web/src/People.tsx",
+      "target": "web/src/api.ts"
+    },
+    {
+      "source": "web/src/People.tsx",
+      "target": "web/src/components/ui/dialog.tsx"
+    },
+    {
+      "source": "web/src/People.tsx",
+      "target": "web/src/csv.ts"
+    },
+    {
+      "source": "web/src/People.tsx",
       "target": "web/src/ui.tsx"
     },
     {
@@ -423,16 +598,96 @@
       "target": "web/src/ui.tsx"
     },
     {
-      "source": "web/src/Subjects.tsx",
+      "source": "web/src/Sites.tsx",
       "target": "web/src/api.ts"
     },
     {
-      "source": "web/src/Subjects.tsx",
-      "target": "web/src/csv.ts"
+      "source": "web/src/Sites.tsx",
+      "target": "web/src/components/ui/dialog.tsx"
     },
     {
-      "source": "web/src/Subjects.tsx",
+      "source": "web/src/Sites.tsx",
       "target": "web/src/ui.tsx"
+    },
+    {
+      "source": "web/src/Staff.tsx",
+      "target": "web/src/api.ts"
+    },
+    {
+      "source": "web/src/Staff.tsx",
+      "target": "web/src/components/ui/dialog.tsx"
+    },
+    {
+      "source": "web/src/Staff.tsx",
+      "target": "web/src/ui.tsx"
+    },
+    {
+      "source": "web/src/components/ui/alert.tsx",
+      "target": "web/src/lib/utils.ts"
+    },
+    {
+      "source": "web/src/components/ui/badge.tsx",
+      "target": "web/src/lib/utils.ts"
+    },
+    {
+      "source": "web/src/components/ui/button.tsx",
+      "target": "web/src/lib/utils.ts"
+    },
+    {
+      "source": "web/src/components/ui/card.tsx",
+      "target": "web/src/lib/utils.ts"
+    },
+    {
+      "source": "web/src/components/ui/dialog.tsx",
+      "target": "web/src/components/ui/button.tsx"
+    },
+    {
+      "source": "web/src/components/ui/dialog.tsx",
+      "target": "web/src/lib/utils.ts"
+    },
+    {
+      "source": "web/src/components/ui/dropdown-menu.tsx",
+      "target": "web/src/lib/utils.ts"
+    },
+    {
+      "source": "web/src/components/ui/input.tsx",
+      "target": "web/src/lib/utils.ts"
+    },
+    {
+      "source": "web/src/components/ui/label.tsx",
+      "target": "web/src/lib/utils.ts"
+    },
+    {
+      "source": "web/src/components/ui/progress.tsx",
+      "target": "web/src/lib/utils.ts"
+    },
+    {
+      "source": "web/src/components/ui/select.tsx",
+      "target": "web/src/lib/utils.ts"
+    },
+    {
+      "source": "web/src/components/ui/separator.tsx",
+      "target": "web/src/lib/utils.ts"
+    },
+    {
+      "source": "web/src/components/ui/skeleton.tsx",
+      "target": "web/src/lib/utils.ts"
+    },
+    {
+      "source": "web/src/components/ui/sonner.tsx",
+      "target": "web/src/theme.ts"
+    },
+    {
+      "source": "web/src/components/ui/table.tsx",
+      "target": "web/src/lib/utils.ts"
+    },
+    {
+      "source": "web/src/components/ui/textarea.tsx",
+      "target": "web/src/lib/utils.ts"
+    },
+    {
+      "source": "web/src/components/ui/tooltip.tsx",
+      "target": "web/src/lib/utils.ts"
     },
     {
       "source": "web/src/csv.test.ts",
@@ -443,8 +698,48 @@
       "target": "web/src/App.tsx"
     },
     {
+      "source": "web/src/marks.test.ts",
+      "target": "web/src/api.ts"
+    },
+    {
+      "source": "web/src/marks.test.ts",
+      "target": "web/src/marks.ts"
+    },
+    {
+      "source": "web/src/marks.ts",
+      "target": "web/src/api.ts"
+    },
+    {
       "source": "web/src/ui.tsx",
       "target": "web/src/api.ts"
+    },
+    {
+      "source": "web/src/ui.tsx",
+      "target": "web/src/components/ui/button.tsx"
+    },
+    {
+      "source": "web/src/ui.tsx",
+      "target": "web/src/components/ui/card.tsx"
+    },
+    {
+      "source": "web/src/ui.tsx",
+      "target": "web/src/components/ui/input.tsx"
+    },
+    {
+      "source": "web/src/ui.tsx",
+      "target": "web/src/components/ui/skeleton.tsx"
+    },
+    {
+      "source": "web/src/ui.tsx",
+      "target": "web/src/components/ui/table.tsx"
+    },
+    {
+      "source": "web/src/ui.tsx",
+      "target": "web/src/components/ui/textarea.tsx"
+    },
+    {
+      "source": "web/src/ui.tsx",
+      "target": "web/src/lib/utils.ts"
     }
   ]
 }

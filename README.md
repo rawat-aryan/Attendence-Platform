@@ -1,9 +1,18 @@
 # Attendance Platform
 
-Multi-tenant attendance platform. See [PROJECT_PLAN.md](PROJECT_PLAN.md).
+Multi-tenant attendance platform.
+
+- [PROJECT_PLAN.md](PROJECT_PLAN.md) — what we're building and why
+- [docs/HOW-IT-WORKS.md](docs/HOW-IT-WORKS.md) — how the pieces fit, the path of
+  a single mark, debugging recipes, and the traps that have already bitten us.
+  **Start here if something is broken.**
+- `docs/graph.html` — file-import graph; rebuild with `python3 docs/build_graph.py`
+
+Layout:
 
 - `backend/` — FastAPI + Postgres API (Phase 1)
 - `web/` — React admin dashboard (Phase 2)
+- `mobile/` — Kotlin Multiplatform, Android first (Phase 3)
 
 ## Run it
 

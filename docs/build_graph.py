@@ -53,12 +53,21 @@ def build_python(links):
 def build_ts(links):
     files = tracked("web/**/*.ts", "web/**/*.tsx")
     on_disk = {str(f.relative_to(ROOT)) for f in files}
-    imp = re.compile(r"""(?:import|export)\b[^'"]*from\s*['"](\.[^'"]+)['"]""")
+    # Two forms: relative ("./api") and the "@/…" alias shadcn/ui generates,
+    # which tsconfig + vite map to web/src. Missing the alias would leave every
+    # components/ui file as an orphan node.
+    imp = re.compile(r"""(?:import|export)\b[^'"]*from\s*['"]([.@][^'"]+)['"]""")
     exts = ["", ".ts", ".tsx", "/index.ts", "/index.tsx"]
     for f in files:
         src = str(f.relative_to(ROOT))
         for m in imp.finditer(f.read_text(encoding="utf-8")):
-            target = (f.parent / m.group(1)).resolve()
+            spec = m.group(1)
+            if spec.startswith("@/"):
+                target = (ROOT / "web" / "src" / spec[2:]).resolve()
+            elif spec.startswith("."):
+                target = (f.parent / spec).resolve()
+            else:  # a scoped package like @tanstack/react-query, not in-repo
+                continue
             for e in exts:
                 cand = str(Path(str(target) + e).relative_to(ROOT))
                 if cand in on_disk and cand != src:
@@ -87,6 +96,11 @@ def main():
     edges = set(links)
     assert ("backend/app/main.py", "backend/app/routers/admin.py") in edges
     assert ("web/src/App.tsx", "web/src/api.ts") in edges
+    # relative import, and the "@/" alias — the two resolvers in build_ts
+    assert ("web/src/App.tsx", "web/src/Capture.tsx") in edges
+    assert ("web/src/ui.tsx", "web/src/components/ui/button.tsx") in edges
+    orphans = {n["id"] for n in graph["nodes"]} - {s for s, _ in edges} - {t for _, t in edges}
+    print(f"  {len(orphans)} file(s) with no in-repo imports either way")
 
 
 if __name__ == "__main__":
