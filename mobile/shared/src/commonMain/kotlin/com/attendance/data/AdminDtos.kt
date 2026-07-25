@@ -1,5 +1,6 @@
 package com.attendance.data
 
+import kotlinx.serialization.EncodeDefault
 import kotlinx.serialization.Serializable
 
 // Wire shapes for /auth/me and /subjects. camelCase here maps to the backend's
@@ -28,11 +29,22 @@ data class SubjectDto(
 
 /** POST/PATCH body. Only the fields the phone can set — the rest of SubjectIn
  *  (dates, metadata) belongs to the web console. */
+@OptIn(kotlinx.serialization.ExperimentalSerializationApi::class)
 @Serializable
 data class SubjectInDto(
     val displayName: String,
     val siteId: String? = null,
     val externalRef: String? = null,
     val phone: String? = null,
-    val isActive: Boolean = true,
+    /**
+     * `@EncodeDefault` is load-bearing. kotlinx.serialization drops any property
+     * equal to its default, and the server PATCH uses `exclude_unset`, so
+     * reactivating somebody (isActive = true, the default) sent a body with no
+     * `is_active` at all — a cheerful 200 that changed nothing. Deactivating
+     * worked only because `false` differs from the default.
+     *
+     * Not fixed with a global `encodeDefaults = true`: that would also put
+     * `site_id: null` and `phone: null` on every PATCH and wipe those fields.
+     */
+    @EncodeDefault val isActive: Boolean = true,
 )
