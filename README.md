@@ -108,6 +108,8 @@ web/src/App.tsx            hash routing + sidebar shell; role picks the shell
 web/src/ui.tsx             shared primitives over shadcn/ui
 web/src/theme.ts           light/dark toggle (initial class set in index.html)
 web/src/Live.tsx           today's sessions and recent events, polled
+web/src/Capture.tsx        take attendance from the browser (online only)
+web/src/marks.ts           append-only correction rule, mirrors RosterMarkRules
 web/src/People.tsx         people CRUD + bulk CSV import
 web/src/Sites.tsx          sites CRUD
 web/src/Staff.tsx          login accounts; make a MARKER for the mobile app
@@ -148,8 +150,9 @@ refreshes preserve them.
 
 - No tenant switcher. `tenant_id` is fixed on the user row and baked into the
   JWT, so switching means logging in as a different tenant's admin.
-- No attendance marking on the web. Events arrive from a device via
-  `POST /events` or `/sync/events`.
+- Web marking is **online only**. `Take attendance` posts each tap straight to
+  `POST /events`; there is no local queue, so a dropped connection means the
+  mark is not recorded. Offline capture is what the mobile app is for.
 - The policy editor edits the config as JSON, not as a form — the blob is
   deliberately open-ended, and a form would silently drop keys it did not know.
 - No staff deactivation or role change; people can be deactivated, users cannot.

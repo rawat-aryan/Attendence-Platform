@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import {
   Activity,
   Building2,
+  CheckSquare,
   ChevronDown,
   FileBarChart,
   LogOut,
@@ -15,6 +16,7 @@ import {
   Users,
 } from "lucide-react";
 import { api, tokens } from "./api";
+import { Capture } from "./Capture";
 import { Live } from "./Live";
 import { Login } from "./Login";
 import { Logo } from "./Logo";
@@ -41,6 +43,7 @@ type Tab = { id: string; label: string; icon: typeof Activity };
 
 const TABS: Tab[] = [
   { id: "live", label: "Live", icon: Activity },
+  { id: "capture", label: "Take attendance", icon: CheckSquare },
   { id: "people", label: "People", icon: Users },
   { id: "sites", label: "Sites", icon: Building2 },
   { id: "staff", label: "Staff", icon: ShieldCheck },
@@ -106,7 +109,7 @@ export function App() {
       ) : me.data.role === "SUPER_ADMIN" ? (
         <SuperAdmin email={me.data.email} onSignOut={signOut} />
       ) : (
-        <TenantAdmin email={me.data.email} onSignOut={signOut} />
+        <TenantAdmin email={me.data.email} userId={me.data.id} onSignOut={signOut} />
       )}
       <Toaster position="bottom-right" />
     </>
@@ -224,7 +227,15 @@ function Shell({
   );
 }
 
-function TenantAdmin({ email, onSignOut }: { email: string; onSignOut: () => void }) {
+function TenantAdmin({
+  email,
+  userId,
+  onSignOut,
+}: {
+  email: string;
+  userId: string;
+  onSignOut: () => void;
+}) {
   const hash = useHash("live");
   const active = TABS.some((t) => t.id === hash) ? hash : "live";
   const tenant = useQuery({ queryKey: ["tenant"], queryFn: api.myTenant, retry: false });
@@ -248,6 +259,7 @@ function TenantAdmin({ email, onSignOut }: { email: string; onSignOut: () => voi
       {tenant.data && (
         <>
           {active === "live" && <Live tenant={tenant.data} />}
+          {active === "capture" && <Capture tenant={tenant.data} actorId={userId} />}
           {active === "people" && <People />}
           {active === "sites" && <Sites />}
           {active === "staff" && <Staff />}

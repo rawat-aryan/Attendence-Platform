@@ -5,6 +5,11 @@
 export const todayIn = (tz: string) =>
   new Intl.DateTimeFormat("en-CA", { timeZone: tz }).format(new Date());
 
+/** The calendar day an instant falls on, in `tz`. Same format as todayIn, so
+ *  the two can be compared directly to answer "did this happen today?". */
+export const dayIn = (iso: string, tz: string) =>
+  new Intl.DateTimeFormat("en-CA", { timeZone: tz }).format(new Date(iso));
+
 export const timeIn = (iso: string | null, tz: string) =>
   iso
     ? new Intl.DateTimeFormat("en-GB", {
